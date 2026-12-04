@@ -86,7 +86,7 @@ condition is outside the training range. See [docs/use.md](docs/use.md).
 | `inflowmatch/evaluation/` | turbulence statistics, used to score generated planes |
 | `docs/` | user documentation |
 | `tests/` | physics invariants and round trips |
-| `train/` | training the models on your own data (*to follow*) |
+| `train/` | training the models, on our LES data or your own |
 | `cases/` | the OpenFOAM cases of the paper (*to follow*) |
 
 ## Citation

@@ -16,6 +16,7 @@ pytestmark = pytest.mark.skipif(not _JOINT.exists(), reason="training scripts no
 
 
 def _joint():
+    sys.path.insert(0, str(_JOINT.parent))   # the training scripts import train/common.py
     m = importlib.util.module_from_spec(_spec)
     sys.modules[_spec.name] = m              # dataclasses look their module up here
     _spec.loader.exec_module(m)

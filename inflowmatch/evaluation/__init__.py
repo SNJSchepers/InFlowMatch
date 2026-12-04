@@ -6,6 +6,6 @@ way the same code scores the LES data and the generated planes without
 modification.
 """
 
-from . import metrics, reference      # report (matplotlib) is imported on demand
+from . import metrics, reference
 
 __all__ = ["metrics", "reference"]

@@ -17,7 +17,6 @@ from pathlib import Path
 
 import numpy as np
 
-from . import constants as C
 from .grid import Grid
 from .io_openfoam import list_time_dirs, read_vector_field
 
@@ -49,15 +48,19 @@ class Case:
 def convert(
     patch_dir: str | Path,
     cache_dir: str | Path,
+    *,
+    u_bulk: float,
+    nu: float,
     field: str = "U",
     verbose: bool = True,
-    u_bulk_expected: float | None = None,
     dt_rtol: float = 1e-9,
 ) -> Case:
     """Convert an OpenFOAM ``boundaryData`` patch directory into the array cache.
 
-    Every structural assumption this project relies on is asserted here, once,
-    so that downstream code may take the tensor layout for granted.
+    ``u_bulk`` [m/s] is checked against the data; it and ``nu`` [m^2/s] are
+    recorded in the metadata, from which training reads the condition.  Every
+    structural assumption is asserted here, once, so that downstream code may
+    take the tensor layout for granted.
     """
     patch_dir, cache_dir = Path(patch_dir), Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -75,7 +78,7 @@ def convert(
 
     times = np.array([t for t, _ in time_dirs])
     dt = np.diff(times)
-    # dt_rtol > 0 is for records stitched from restarted runs (30 m/s, 1.5h):
+    # dt_rtol > 0 is for records stitched from restarted runs:
     # one interval at each run switch is off the grid.  Harmless on the sparse
     # stream, whose samples are one decorrelation time apart anyway.
     dt = np.full_like(dt, np.median(dt)) if dt_rtol > 1e-9 else dt
@@ -105,7 +108,7 @@ def convert(
         print(f"  converted in {elapsed:.1f}s  ->  {out_path} "
               f"({U.nbytes/1024**3:.2f} GB)")
 
-    _verify(U, grid, verbose=verbose, u_bulk_expected=u_bulk_expected)
+    _verify(U, grid, u_bulk, verbose=verbose)
 
     grid.save(cache_dir / "grid.npz")
     np.save(cache_dir / "times.npy", times)
@@ -117,7 +120,7 @@ def convert(
         "ny": int(grid.ny), "nz": int(grid.nz), "nz_full": int(grid.nz_full),
         "dt": float(dt[0]),
         "t_start": float(times[0]), "t_end": float(times[-1]),
-        "nu": C.NU, "h": float(grid.y[-1]) / 2.0,   # this case, not C.H
+        "u_bulk": float(u_bulk), "nu": float(nu), "h": float(grid.y[-1]) / 2.0,
         "convert_seconds": round(elapsed, 1),
     }
     (cache_dir / "meta.json").write_text(json.dumps(meta, indent=2))
@@ -125,8 +128,7 @@ def convert(
     return Case(U=U, grid=grid, times=times, meta=meta)
 
 
-def _verify(U: np.ndarray, grid: Grid, verbose: bool = True,
-            u_bulk_expected: float | None = None) -> None:
+def _verify(U: np.ndarray, grid: Grid, target: float, verbose: bool = True) -> None:
     """Assert the physical invariants the rest of the project assumes."""
     wall_max = max(np.abs(U[:, 0]).max(), np.abs(U[:, -1]).max())
     if wall_max > 1e-10:
@@ -134,9 +136,6 @@ def _verify(U: np.ndarray, grid: Grid, verbose: bool = True,
 
     mean_u = U[..., 0].mean(axis=(0, 2))          # time+span mean of streamwise
     u_bulk = grid.bulk_average(mean_u)
-    # The expected value has to be passed for any case that is not the 20 m/s
-    # one -- C.U_BULK describes the reference case, not every dataset.
-    target = C.U_BULK if u_bulk_expected is None else u_bulk_expected
     if abs(u_bulk - target) > 0.05:
         raise ValueError(f"bulk velocity {u_bulk:.4f} m/s deviates from {target}")
 
@@ -207,11 +206,13 @@ class BurstCase:
 def convert_bursts(
     root: str | Path,
     cache_dir: str | Path,
+    *,
+    u_bulk: float,
+    nu: float,
     pattern: str = "burst",
     field: str = "U",
     n_frames: int | None = None,
     verbose: bool = True,
-    u_bulk_expected: float | None = None,
 ) -> BurstCase:
     """Convert ``<root>/burst*/inlet`` into one ``(n_bursts, n_frames, ...)`` array.
 
@@ -268,9 +269,7 @@ def convert_bursts(
     if verbose:
         print(f"  bursts     : {len(patches)}")
         print(f"  frames     : {n_frames} per burst at dt = {dt*1e6:.2f} us"
-              f"   (span {n_frames*dt*1e3:.3f} ms"
-              f" = {n_frames*dt/C.DECORRELATION_TIME:.1f} tau"
-              f" = {n_frames*dt/C.T_EDDY:.3f} T_eddy)")
+              f"   (span {n_frames*dt*1e3:.3f} ms)")
         print("  dropped    : frame 0 of every burst (off-grid solver write)"
               + (f", and {common-n_frames} trailing frames" if n_frames < common else ""))
 
@@ -297,8 +296,7 @@ def convert_bursts(
         print(f"  converted in {elapsed:.1f}s  ->  {out_path} "
               f"({U.nbytes/1024**3:.2f} GB)")
 
-    _verify(U.reshape(-1, grid.ny, grid.nz, 3), grid, verbose=verbose,
-            u_bulk_expected=u_bulk_expected)
+    _verify(U.reshape(-1, grid.ny, grid.nz, 3), grid, u_bulk, verbose=verbose)
 
     grid.save(cache_dir / "grid.npz")
     np.save(cache_dir / "burst_t0.npy", t0)
@@ -310,7 +308,7 @@ def convert_bursts(
         "n_frames": int(n_frames),
         "ny": int(grid.ny), "nz": int(grid.nz), "nz_full": int(grid.nz_full),
         "dt": dt,
-        "nu": C.NU, "h": float(grid.y[-1]) / 2.0,   # this case, not C.H
+        "u_bulk": float(u_bulk), "nu": float(nu), "h": float(grid.y[-1]) / 2.0,
         "convert_seconds": round(elapsed, 1),
     }
     (cache_dir / "meta_bursts.json").write_text(json.dumps(meta, indent=2))
