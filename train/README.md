@@ -16,7 +16,7 @@ Install with the training extras: `pip install ".[train]"`.
 ## Data
 
 The training data are wall-resolved LES of channel flow at five conditions
-(DOI *to follow*):
+(Zenodo, DOI *to follow*):
 
 | Cache | U_b [m/s] | h [mm] | Re_tau | Sparse planes | Bursts (frames) |
 |---|---|---|---|---|---|
@@ -31,12 +31,18 @@ streams of planes on the inlet plane of a precursor channel:
 
 * the **sparse stream**, planes about one decorrelation time apart, for the
   plane model;
-* the **bursts**, short sequences at every solver step, for the
-  autoregressive model.
+* the **bursts**, short sequences at 1.54 viscous time units (the generator's
+  step), for the autoregressive model.
 
-Two forms are published: the converted caches (18 GB, ready to train) and the
-raw OpenFOAM planes. Put the caches in `data/` at the repository root. From the
-raw planes, convert each condition with
+One Zenodo record holds both forms, one archive per condition:
+
+* `<name>_cache.tar` (17 GB in all): the converted caches, ready to train.
+  Extract them into `data/` at the repository root (`data/U20`, ...); the
+  metadata carries U_b and nu, so the training scripts need nothing else.
+* `<name>_raw.tar` (about 19 GB): the sampled planes in OpenFOAM
+  `boundaryData` layout, `<name>/inletSparse/inlet` and `<name>/burstNNN/inlet`,
+  with the velocity stored as float32 (converting them gives the caches bit
+  for bit).  Convert each condition with
 
 ```bash
 python train/convert.py --sparse <raw>/U20/inletSparse/inlet --bursts <raw>/U20 \
@@ -81,7 +87,7 @@ Notes:
 ## Training on your own data
 
 1. Run the precursor LES of `cases/precursor` at each condition
-   (`configure.py`, then `./Allrun init` and `./Allrun campaign`). It builds the
+   (`configure.py`, then `./Allrun.pre`, `./Allrun init` and `./Allrun campaign`). It builds the
    mesh at the generator's resolution in wall units (first point at 2, centre
    and spanwise spacing at 10 viscous units) and writes the two streams.
 2. Convert each condition with `convert.py`.
