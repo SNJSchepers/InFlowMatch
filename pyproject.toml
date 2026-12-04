@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inflowmatch"
+version = "0.1.0"
+description = "Turbulent inflow generation for LES of wall-bounded flows with flow matching, conditioned in wall units"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "torch>=2.1"]
+
+[project.scripts]
+inflowmatch = "inflowmatch.cli:main"
+
+[project.optional-dependencies]
+train = ["scipy>=1.10", "matplotlib>=3.7"]
+dev = ["pytest>=7", "scipy>=1.10", "matplotlib>=3.7"]
+
+[tool.setuptools.packages.find]
+include = ["inflowmatch*"]
+
+[tool.setuptools.package-data]
+"inflowmatch" = ["weights/*.pt"]
+"inflowmatch.evaluation" = ["dns_reference/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

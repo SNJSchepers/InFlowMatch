@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+# data and outputs: never in git (LES data on Zenodo / Hugging Face)
+cache*/
+runs/
+out/
+*.npy
+*.npz
+!weights/*
+cache
