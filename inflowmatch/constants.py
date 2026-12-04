@@ -21,10 +21,6 @@ H = 0.00875        #: channel HALF height [m]
 LY = 2.0 * H       #: full channel height (wall to wall) [m]  = 0.0175
 LZ = 0.02625       #: spanwise extent [m] = 3h (periodic)
 DT = 3.3e-4        #: time between stored snapshots [s]  (the sparse stream)
-# The interval at which the solver can write (and the burst interval), as
-# opposed to the interval at which the sparse stream does.  sampling_plan rounds
-# write intervals to multiples of it.
-DT_SOLVER = 2.2e-5  #: write-time quantum [s] = 1.54 t_nu (the burst interval)
 N_SNAPSHOTS = 2302  #: number of snapshots in the sparse stream
 N_POINTS = 44226   #: points on the inlet patch = 243 * 182
 

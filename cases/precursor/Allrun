@@ -1,0 +1,29 @@
+#!/bin/bash
+# Periodic precursor channel.  First:  python3 configure.py --u-bulk ... (see its --help)
+#
+#   ./Allrun init       mesh, perturbed laminar start, run to developed turbulence
+#   ./Allrun campaign   training data: postProcessing/inletSparse + burstNNN
+#   ./Allrun inflow     inlet planes for a developing channel: postProcessing/inflowPlanes
+#
+# campaign and inflow both continue from the end of init; to have both, copy
+# the case after init and run one stage in each copy.  A stage that stops early
+# (wall-time limit) continues from its last write when started again.
+# MPI launcher: $LAUNCH, default "mpirun -np <ranks>"; on Slurm, LAUNCH=srun.
+cd "${0%/*}" || exit 1
+set -e
+stage=${1:?usage: ./Allrun init|campaign|inflow}
+[ -f system/caseParameters ] || { echo "run configure.py first"; exit 1; }
+[ -f system/controlDict.$stage ] || { echo "unknown stage '$stage'"; exit 1; }
+[ $stage != inflow ] || [ -f system/inflowFunctions ] \
+    || { echo "inflow stage: run configure.py with --inflow-time first"; exit 1; }
+np=$(foamDictionary -entry numberOfSubdomains -value system/decomposeParDict)
+LAUNCH=${LAUNCH:-"mpirun -np $np"}
+
+cp system/controlDict.$stage system/controlDict
+if [ $stage = init ] && [ ! -d processor0 ]; then
+    rm -rf 0 && cp -r 0.orig 0
+    blockMesh > log.blockMesh
+    setExprFields > log.setExprFields
+    decomposePar -force > log.decomposePar
+fi
+$LAUNCH pimpleFoam -parallel >> log.pimpleFoam.$stage

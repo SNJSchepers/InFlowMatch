@@ -1,0 +1,70 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           |                                                 |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "caseParameters"
+
+application       pimpleFoam;
+startFrom         latestTime;
+startTime         0;
+stopAt            endTime;
+endTime           $endTimeRun;
+deltaT            $deltaT0;
+adjustTimeStep    yes;
+maxCo             0.8;
+maxDeltaT         1;
+
+writeControl      adjustableRunTime;
+writeInterval     $writeIntervalRun;
+purgeWrite        2;
+writeFormat       binary;
+writePrecision    9;
+writeCompression  off;
+timeFormat        general;
+timePrecision     11;
+runTimeModifiable true;
+
+functions
+{
+    // time averages over the whole domain, from tStats on
+    wallShearStress
+    {
+        type            wallShearStress;
+        libs            (fieldFunctionObjects);
+        patches         (bottomWall topWall);
+        executeControl  timeStep;
+        writeControl    writeTime;
+        timeStart       $tStats;
+    }
+    fieldAverage
+    {
+        type            fieldAverage;
+        libs            (fieldFunctionObjects);
+        executeControl  timeStep;
+        writeControl    writeTime;
+        timeStart       $tStats;
+        fields
+        (
+            U               { mean on; prime2Mean on; base time; }
+            p               { mean on; prime2Mean off; base time; }
+            wallShearStress { mean on; prime2Mean off; base time; }
+        );
+    }
+    // instantaneous planes at streamwise stations (configure.py)
+    #include "stations"
+}
+
+// ************************************************************************* //

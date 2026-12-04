@@ -1,0 +1,9 @@
+#!/bin/bash
+# Time-averaged profiles (every h/2) and wall shear stress at the last write:
+#   postProcessing/profileMeans/<t>/x001 ... and postProcessing/wallMeans/<t>
+cd "${0%/*}" || exit 1
+set -e
+np=$(foamDictionary -entry numberOfSubdomains -value system/decomposeParDict)
+LAUNCH=${LAUNCH:-"mpirun -np $np"}
+$LAUNCH postProcess -parallel -latestTime -dict system/sampleMeans \
+    -fields '(UMean UPrime2Mean wallShearStressMean)' > log.sampleMeans

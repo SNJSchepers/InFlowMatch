@@ -1,0 +1,10 @@
+#!/bin/bash
+# Mesh and inlet face centres (0/C, read by 'inflowmatch generate' and
+# precursor_inflow.py).  First:  python3 configure.py ...
+cd "${0%/*}" || exit 1
+set -e
+[ -f system/caseParameters ] || { echo "run configure.py first"; exit 1; }
+blockMesh > log.blockMesh
+rm -rf 0 && cp -r 0.orig 0
+postProcess -func writeCellCentres -time 0 > log.writeCellCentres
+echo "mesh ready; $(grep -m1 nCells: log.blockMesh | xargs)"

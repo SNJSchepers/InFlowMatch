@@ -80,10 +80,10 @@ Notes:
 
 ## Training on your own data
 
-1. Run a precursor LES that writes the two streams on the inlet plane
-   (see `cases/`). The mesh must have the generator's resolution in wall units
-   (`inflowmatch.grid.channel_grid`): first point at 2, centre and spanwise
-   spacing at 10 viscous units.
+1. Run the precursor LES of `cases/precursor` at each condition
+   (`configure.py`, then `./Allrun init` and `./Allrun campaign`). It builds the
+   mesh at the generator's resolution in wall units (first point at 2, centre
+   and spanwise spacing at 10 viscous units) and writes the two streams.
 2. Convert each condition with `convert.py`.
 3. Optionally refit the laws with `fit_mean_law.py` and `fit_rms_law.py`,
    enter the constants in `inflowmatch/correlations.py`, and check with the

@@ -87,7 +87,7 @@ condition is outside the training range. See [docs/use.md](docs/use.md).
 | `docs/` | user documentation |
 | `tests/` | physics invariants and round trips |
 | `train/` | training the models, on our LES data or your own |
-| `cases/` | the OpenFOAM cases of the paper (*to follow*) |
+| `cases/` | OpenFOAM cases: the periodic precursor (training data), and a developing channel with four inlets (InFlowMatch, precursor, FSM, DFSEM) |
 
 ## Citation
 

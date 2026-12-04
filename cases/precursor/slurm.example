@@ -1,0 +1,15 @@
+#!/bin/bash
+# Example Slurm job (Snellius, one 192-core genoa node).  Submit once per stage:
+#     sbatch slurm.example init      then      sbatch slurm.example campaign
+# A stage that hits the time limit continues when resubmitted.
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=192
+#SBATCH --partition=genoa
+#SBATCH --time=5-00:00:00
+#SBATCH --output=slurm-%j.out
+
+module load 2025
+module load OpenFOAM/v2506-foss-2025a
+source $FOAM_BASH
+
+LAUNCH=srun ./Allrun "$1"

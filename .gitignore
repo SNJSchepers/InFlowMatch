@@ -12,3 +12,23 @@ out/
 *.npz
 !weights/*
 cache
+# written by cases/*/configure.py, and OpenFOAM output
+cases/*/system/caseParameters
+cases/*/system/decomposeParDict
+cases/*/system/setExprFieldsDict
+cases/*/system/controlDict
+!cases/developing_channel/system/controlDict
+cases/precursor/system/campaignFunctions
+cases/precursor/system/inflowFunctions
+cases/precursor/system/inletSampler
+cases/developing_channel/system/stations
+cases/developing_channel/system/sampleMeans
+cases/developing_channel/constant/inletBC
+cases/developing_channel/constant/inletType
+cases/developing_channel/constant/fsmScales
+cases/*/constant/boundaryData/
+cases/*/constant/polyMesh/
+cases/*/0/
+cases/*/processor*/
+cases/*/postProcessing/
+cases/*/log.*
