@@ -1,7 +1,9 @@
 #!/bin/bash
-# Periodic precursor channel.  First:  python3 configure.py --u-bulk ... (see its --help)
+# Periodic precursor channel, the parallel runs.  First:
+#   python3 configure.py --u-bulk ...   (see its --help)
+#   ./Allrun.pre                        (serial: mesh, initial field, decomposition)
 #
-#   ./Allrun init       mesh, perturbed laminar start, run to developed turbulence
+#   ./Allrun init       from the perturbed laminar start to developed turbulence
 #   ./Allrun campaign   training data: postProcessing/inletSparse + burstNNN
 #   ./Allrun inflow     inlet planes for a developing channel: postProcessing/inflowPlanes
 #
@@ -14,16 +16,11 @@ set -e
 stage=${1:?usage: ./Allrun init|campaign|inflow}
 [ -f system/caseParameters ] || { echo "run configure.py first"; exit 1; }
 [ -f system/controlDict.$stage ] || { echo "unknown stage '$stage'"; exit 1; }
+[ -f .decomposed ] || { echo "run ./Allrun.pre first (it did not complete)"; exit 1; }
 [ $stage != inflow ] || [ -f system/inflowFunctions ] \
     || { echo "inflow stage: run configure.py with --inflow-time first"; exit 1; }
 np=$(foamDictionary -entry numberOfSubdomains -value system/decomposeParDict)
 LAUNCH=${LAUNCH:-"mpirun -np $np"}
 
 cp system/controlDict.$stage system/controlDict
-if [ $stage = init ] && [ ! -d processor0 ]; then
-    rm -rf 0 && cp -r 0.orig 0
-    blockMesh > log.blockMesh
-    setExprFields > log.setExprFields
-    decomposePar -force > log.decomposePar
-fi
 $LAUNCH pimpleFoam -parallel >> log.pimpleFoam.$stage

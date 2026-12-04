@@ -16,12 +16,20 @@ Copy a template folder together with `channel.py` (`cp -r cases/channel.py cases
 `mpirun -np <ranks>`; set `LAUNCH=srun` under Slurm.  `configure.py --help`
 lists all options.
 
+The serial steps (`Allrun.pre`, `Allrun.decompose`) are separate from the
+parallel runs on purpose: on a large mesh `decomposePar` takes hours, and inside
+a parallel job it would hold every rank idle.  Run them as a small serial job
+(see `slurm.example`).  They end by writing `.decomposed`, and the parallel
+scripts refuse to start without it, so an interrupted decomposition is never
+mistaken for a complete one.
+
 ## Precursor: training data
 
 ```bash
 cd precursor
 python3 configure.py --u-bulk 20 --nu 1.569e-5 --h 0.00875 --np 192
-./Allrun init        # perturbed laminar start, 100 flow-throughs
+./Allrun.pre         # serial: mesh, perturbed laminar start, decomposition
+./Allrun init        # 100 flow-throughs to developed turbulence
 ./Allrun campaign    # sparse stream + bursts in postProcessing/
 python ../../train/convert.py --sparse postProcessing/inletSparse/inlet \
     --bursts postProcessing --u-bulk 20 --nu 1.569e-5 --out ../../data/U20
@@ -41,7 +49,8 @@ python3 configure.py --u-bulk 20 --nu 1.569e-5 --h 0.00875 --inlet inflowmatch -
 ./Allrun.pre         # mesh, inlet face centres (0/C)
 # inlet data, as configure.py prints it, for example:
 inflowmatch generate --u-bulk 20 --h 0.00875 --nu 1.569e-05 --lz 0.02625 --end-time 0.1785 --case .
-./Allrun             # checks the inlet data, decomposes, runs
+./Allrun.decompose   # serial: checks the inlet data, initial field, decomposition
+./Allrun             # the parallel run
 ./Allpost            # time-averaged profiles every h/2, wall shear stress
 ```
 
@@ -49,7 +58,7 @@ The inlet data per `--inlet`:
 
 * `inflowmatch`: `inflowmatch generate ... --case .` (no other data needed);
 * `precursor`: run `../precursor` with `--inflow-time <endTime>` through
-  `./Allrun init` and `./Allrun inflow`, then
+  `./Allrun.pre`, `./Allrun init` and `./Allrun inflow`, then
   `python3 precursor_inflow.py --planes <precursor>/postProcessing/inflowPlanes/inlet`;
 * `fsm`, `dfsem`: `python3 synthetic_inputs.py --cache <cache>`, the mean,
   Reynolds stresses and integral scales of a periodic LES at the same

@@ -1,0 +1,36 @@
+#!/bin/bash
+# Serial: checks the inlet data, writes the initial field, decomposes.
+# Run it on one core (a small serial job) after ./Allrun.pre and the inlet data,
+# not inside the parallel job: for ~80M cells decomposePar takes hours and would
+# hold every rank idle.
+cd "${0%/*}" || exit 1
+set -e
+inlet=$(cat constant/inletType)
+B=constant/boundaryData/inlet
+if ls -d processor0/[0-9]* 2>/dev/null | grep -qv '/0$'; then
+    echo "processor0 holds results beyond time 0: refusing to overwrite them"; exit 1
+fi
+rm -f .decomposed
+case $inlet in
+inflowmatch|precursor)
+    [ -f $B/points ] || { echo "no $B: generate the inlet planes first (see configure.py)"; exit 1; }
+    nf=$(foamDictionary -entry boundaryField.inlet.nFaces -value constant/polyMesh/boundary 2>/dev/null \
+         || grep -A3 -w inlet constant/polyMesh/boundary | awk '/nFaces/{print $2+0}')
+    np_=$(grep -a -m1 -E '^[0-9]+$' $B/points)
+    [ "$np_" = "$nf" ] || { echo "$B/points has $np_ points, the inlet $nf faces"; exit 1; }
+    t1=$(ls $B | grep -v points | sort -g | tail -1)
+    end=$(foamDictionary -entry endTimeRun -value system/caseParameters)
+    awk -v a=$t1 -v e=$end 'BEGIN{exit !(a >= e)}' \
+        || { echo "inlet planes end at $t1, the run at $end"; exit 1; }
+    ;;
+fsm|dfsem)
+    [ -f $B/0/R ] || { echo "no $B/0/R: run synthetic_inputs.py first"; exit 1; }
+    [ $inlet = dfsem ] || [ -f constant/fsmScales ] \
+        || { echo "no constant/fsmScales: run synthetic_inputs.py first"; exit 1; }
+    ;;
+esac
+rm -rf 0 processor* && cp -r 0.orig 0
+setExprFields > log.setExprFields
+decomposePar -force > log.decomposePar
+touch .decomposed                                  # only after a complete decomposition
+echo "ready: $(foamDictionary -entry numberOfSubdomains -value system/decomposeParDict) subdomains"

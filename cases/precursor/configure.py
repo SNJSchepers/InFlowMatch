@@ -14,7 +14,7 @@ Writes, from (U_b, nu, h) and the box size:
 
 The stages, run by ``Allrun <stage>``:
 
-* ``init``: start from a perturbed laminar profile, run ``--init`` flow-throughs.
+* ``init`` (after the serial ``Allrun.pre``): from a perturbed laminar profile, ``--init`` flow-throughs.
 * ``campaign``: from the end of ``init``, the training data of InFlowMatch:
     * sparse stream: one plane per decorrelation time (23 t_nu), at least
       ``--n-sparse`` planes and ``--min-turnovers`` eddy turnovers h/u_tau;

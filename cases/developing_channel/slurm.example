@@ -1,9 +1,16 @@
 #!/bin/bash
-# Example Slurm job (Snellius, five 192-core genoa nodes; configure.py --np 960).
-#     sbatch slurm.example            resubmit to continue after the time limit
-# For a very large mesh, collated I/O keeps the file count down: add
+# Example Slurm jobs (Snellius, five 192-core genoa nodes; configure.py --np 960).
+# The serial decomposition runs in its own small job, so the parallel job does
+# not hold 960 ranks idle for the hours it takes on ~80M cells:
+#
+#     prep=$(sbatch --parsable -p genoa -n 1 -c 16 -t 12:00:00 --wrap \
+#            "module load 2025 OpenFOAM/v2506-foss-2025a; source \$FOAM_BASH; ./Allrun.decompose")
+#     sbatch --dependency=afterok:$prep slurm.example
+#
+# Resubmit slurm.example to continue after the time limit.  For a very large
+# mesh, collated I/O keeps the file count down: add
 #     OptimisationSwitches { fileHandler collated; }
-# to system/controlDict.  decomposePar of ~80M cells takes several hours serially.
+# to system/controlDict.
 #SBATCH --nodes=5
 #SBATCH --ntasks-per-node=192
 #SBATCH --partition=genoa

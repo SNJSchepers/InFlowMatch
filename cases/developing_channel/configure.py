@@ -242,11 +242,11 @@ tStats              {a.t_stats * c.ftt:.10g};      // {a.t_stats:g} flow-through
         print(f"  inflowmatch generate {cond} --lz {c.lz:.10g} --end-time {t_end:.10g} --case .")
     elif a.inlet == "precursor":
         print(f"  ../precursor: configure.py {cond} --inflow-time {t_end:.10g} ..., "
-              "./Allrun init, ./Allrun inflow")
+              "./Allrun.pre, ./Allrun init, ./Allrun inflow")
         print("  python3 precursor_inflow.py --planes <precursor>/postProcessing/inflowPlanes/inlet")
     else:
         print("  python3 synthetic_inputs.py --cache <cache of a periodic LES at this condition>")
-    print("then:  ./Allrun")
+    print("then:  ./Allrun.decompose  (serial), ./Allrun  (parallel)")
     return 0
 
 

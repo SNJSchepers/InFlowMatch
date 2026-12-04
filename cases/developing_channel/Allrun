@@ -1,35 +1,10 @@
 #!/bin/bash
-# Checks the inlet data, decomposes, runs.  After ./Allrun.pre and the inlet data.
+# The parallel run, after ./Allrun.pre, the inlet data and ./Allrun.decompose.
 # Started again, it continues from the last write.
 # MPI launcher: $LAUNCH, default "mpirun -np <ranks>"; on Slurm, LAUNCH=srun.
 cd "${0%/*}" || exit 1
 set -e
+[ -f .decomposed ] || { echo "run ./Allrun.decompose first (it did not complete)"; exit 1; }
 np=$(foamDictionary -entry numberOfSubdomains -value system/decomposeParDict)
 LAUNCH=${LAUNCH:-"mpirun -np $np"}
-inlet=$(cat constant/inletType)
-B=constant/boundaryData/inlet
-
-if [ ! -d processor0 ]; then                       # first start
-    case $inlet in
-    inflowmatch|precursor)
-        [ -f $B/points ] || { echo "no $B: generate the inlet planes first (see configure.py)"; exit 1; }
-        nf=$(foamDictionary -entry boundaryField.inlet.nFaces -value constant/polyMesh/boundary 2>/dev/null \
-             || grep -A3 -w inlet constant/polyMesh/boundary | awk '/nFaces/{print $2+0}')
-        np_=$(grep -a -m1 -E '^[0-9]+$' $B/points)
-        [ "$np_" = "$nf" ] || { echo "$B/points has $np_ points, the inlet $nf faces"; exit 1; }
-        t1=$(ls $B | grep -v points | sort -g | tail -1)
-        end=$(foamDictionary -entry endTimeRun -value system/caseParameters)
-        awk -v a=$t1 -v e=$end 'BEGIN{exit !(a >= e)}' \
-            || { echo "inlet planes end at $t1, the run at $end"; exit 1; }
-        ;;
-    fsm|dfsem)
-        [ -f $B/0/R ] || { echo "no $B/0/R: run synthetic_inputs.py first"; exit 1; }
-        [ $inlet = dfsem ] || [ -f constant/fsmScales ] \
-            || { echo "no constant/fsmScales: run synthetic_inputs.py first"; exit 1; }
-        ;;
-    esac
-    rm -rf 0 && cp -r 0.orig 0
-    setExprFields > log.setExprFields
-    decomposePar -force > log.decomposePar
-fi
 $LAUNCH pimpleFoam -parallel >> log.pimpleFoam

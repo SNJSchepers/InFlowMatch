@@ -1,0 +1,20 @@
+#!/bin/bash
+# Serial preparation: mesh, perturbed laminar start, decomposition.
+# Run it on one core (a small serial job), not inside the parallel job: on a
+# large mesh decomposePar takes hours and would hold every rank idle.
+# First:  python3 configure.py --u-bulk ... (see its --help)
+cd "${0%/*}" || exit 1
+set -e
+[ -f system/caseParameters ] || { echo "run configure.py first"; exit 1; }
+if ls -d processor0/[0-9]* 2>/dev/null | grep -qv '/0$'; then
+    echo "processor0 holds results beyond time 0: refusing to overwrite them"; exit 1
+fi
+rm -f .decomposed
+cp system/controlDict.init system/controlDict
+rm -rf 0 processor* && cp -r 0.orig 0
+blockMesh > log.blockMesh
+setExprFields > log.setExprFields
+decomposePar -force > log.decomposePar
+touch .decomposed                                  # only after a complete decomposition
+echo "ready: $(grep -m1 nCells: log.blockMesh | xargs), \
+$(foamDictionary -entry numberOfSubdomains -value system/decomposeParDict) subdomains"

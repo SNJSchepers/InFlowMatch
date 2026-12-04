@@ -1,6 +1,12 @@
 #!/bin/bash
-# Example Slurm job (Snellius, one 192-core genoa node).  Submit once per stage:
-#     sbatch slurm.example init      then      sbatch slurm.example campaign
+# Example Slurm jobs (Snellius, genoa).  The serial preparation runs in its own
+# small job, so the parallel job does not hold 192 ranks idle while it runs:
+#
+#     prep=$(sbatch --parsable -p genoa -n 1 -c 16 -t 12:00:00 --wrap \
+#            "module load 2025 OpenFOAM/v2506-foss-2025a; source \$FOAM_BASH; ./Allrun.pre")
+#     sbatch --dependency=afterok:$prep slurm.example init
+#     sbatch slurm.example campaign          # after init
+#
 # A stage that hits the time limit continues when resubmitted.
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=192
