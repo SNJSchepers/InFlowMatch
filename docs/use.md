@@ -59,7 +59,8 @@ Each plane takes about 24 bytes per face: for a 242 x 180 inlet that is
 
 ## Cost
 
-Each plane takes 40 network evaluations of the autoregressive model. At
+Each plane takes 80 network evaluations of the autoregressive model (40
+midpoint steps). At
 Re_tau = 584 (243 x 181 points), one plane takes 1.8 s on an NVIDIA A100 and
 4.0 s on an RTX 4060 Ti. The cost grows as Re_tau^2 per plane: 0.8 s at
 Re_tau = 317 and 9.5 s at Re_tau = 840 on the RTX 4060 Ti. A CPU works, but is
@@ -84,7 +85,7 @@ continues from the uncorrected plane, so its dynamics are the trained ones.
 ## Range of validity
 
 The released models were trained on wall-resolved LES of channel flow at five
-conditions between Re_tau = 317 and 839, at three channel heights.
+conditions between Re_tau = 317 and 836, at three channel heights.
 
 * **Within Re_tau = 317 to 840**: the generated statistics match the LES to
   within a few percent, including at conditions that were not trained on.

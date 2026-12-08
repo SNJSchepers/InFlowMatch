@@ -21,10 +21,10 @@ The training data are wall-resolved LES of channel flow at five conditions
 | Cache | U_b [m/s] | h [mm] | Re_tau | Sparse planes | Bursts (frames) |
 |---|---|---|---|---|---|
 | `U10` | 10.000 | 8.75 | 317 | 2000, every 1140 us | 80 x 62, every 76 us |
-| `H0.67` | 20.000 | 5.83 | 408 | 2000, every 300 us | 80 x 62, every 20 us |
+| `H0.67` | 20.000 | 5.83 | 409 | 2000, every 300 us | 80 x 62, every 20 us |
 | `U20` | 19.998 | 8.75 | 584 | 2302, every 330 us | 80 x 62, every 22 us |
-| `U30` | 29.998 | 8.75 | 839 | 2116, every 165 us | 52 x 63, every 11 us |
-| `H1.5` | 19.999 | 13.125 | 839 | 1977, every 375 us | 50 x 63, every 25 us |
+| `U30` | 29.998 | 8.75 | 836 | 2116, every 165 us | 52 x 63, every 11 us |
+| `H1.5` | 19.999 | 13.125 | 834 | 1977, every 375 us | 50 x 63, every 25 us |
 
 All in air, nu = 1.569e-5 m^2/s, span L_z = 3h. Each condition has two
 streams of planes on the inlet plane of a precursor channel:

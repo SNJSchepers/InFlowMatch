@@ -10,7 +10,7 @@ inlet tools need numpy and the `inflowmatch` package.
 | Folder | What it is |
 |---|---|
 | `precursor/` | periodic channel at constant mass flow: the training data of InFlowMatch, or inlet planes for a precursor-driven inlet |
-| `developing_channel/` | channel with an inlet and a convective outlet, one of four inlets: `inflowmatch`, `precursor`, `fsm` (digital filter), `dfsem` (synthetic eddies) |
+| `developing_channel/` | channel with an inlet and an advective (convective) outlet, one of four inlets: `inflowmatch`, `precursor`, `fsm` (digital filter), `dfsem` (synthetic eddies) |
 
 Copy a template folder together with `channel.py` (`cp -r cases/channel.py cases/precursor <run dir>/`) and run it there.  Every case has a `slurm.example` job script.  The scripts launch MPI with
 `mpirun -np <ranks>`; set `LAUNCH=srun` under Slurm.  `configure.py --help`
