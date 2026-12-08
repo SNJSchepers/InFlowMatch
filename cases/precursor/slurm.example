@@ -1,21 +1,23 @@
 #!/bin/bash
-# Example Slurm jobs (Snellius, genoa).  The serial preparation runs in its own
-# small job, so the parallel job does not hold 192 ranks idle while it runs:
+# Example Slurm jobs for one 192-core node (configure.py --np 192); adapt the
+# resources and the OpenFOAM set-up below to your cluster.  The serial
+# preparation runs in its own small job, so the parallel job does not hold 192
+# ranks idle while it runs:
 #
-#     prep=$(sbatch --parsable -p genoa -n 1 -c 16 -t 12:00:00 --wrap \
-#            "module load 2025 OpenFOAM/v2506-foss-2025a; source \$FOAM_BASH; ./Allrun.pre")
+#     prep=$(sbatch --parsable -n 1 -c 16 -t 12:00:00 --wrap \
+#            "source <OpenFOAM-v2506>/etc/bashrc; ./Allrun.pre")
 #     sbatch --dependency=afterok:$prep slurm.example init
 #     sbatch slurm.example campaign          # after init
 #
 # A stage that hits the time limit continues when resubmitted.
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=192
-#SBATCH --partition=genoa
 #SBATCH --time=5-00:00:00
 #SBATCH --output=slurm-%j.out
+##SBATCH --partition=<partition>          # remove one '#' to select a partition
 
-module load 2025
-module load OpenFOAM/v2506-foss-2025a
-source $FOAM_BASH
+# OpenFOAM v2506 (openfoam.com): load it as your cluster provides it, e.g.
+#     module load OpenFOAM/v2506 && source $FOAM_BASH
+source "${FOAM_BASHRC:-$HOME/OpenFOAM/OpenFOAM-v2506/etc/bashrc}"
 
 LAUNCH=srun ./Allrun "$1"
