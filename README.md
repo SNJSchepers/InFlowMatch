@@ -36,9 +36,11 @@ The trained models (27 MB) ship with the package.
 
 ## Quick start (OpenFOAM)
 
-In your case, write the inlet face centres once:
+In the folder of the OpenFOAM case that needs the turbulent inflow, write the
+centres once; InFlowMatch takes the face centres of the inlet patch from them:
 
 ```bash
+cd path/to/case
 postProcess -func writeCellCentres -time 0          # writes 0/C
 ```
 
